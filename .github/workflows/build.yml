@@ -1,0 +1,95 @@
+name: CI
+
+# Build the library without warnings and check the axioms of the main theorems.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel superseded runs on the same ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Free disk space
+        # The hosted runner has about 14 GB free, and the Mathlib cache needs more.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Cache elan toolchains
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache project build artifacts
+        uses: actions/cache@v4
+        with:
+          path: .lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Get the Mathlib cache
+        run: lake exe cache get
+
+      - name: Enforce warning-free production build
+        shell: bash
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee production-build.log
+          if grep -iE '^warning:|declaration uses .sorry' production-build.log; then
+            echo "Production build emitted a warning."
+            exit 1
+          fi
+
+      - name: Axiom audit
+        shell: bash
+        run: |
+          set -o pipefail
+          lake env lean ParetoPeeling/Assembly/Audit.lean 2>&1 | tee axioms-audit.log
+          if grep -iE '^warning:|declaration uses .sorry' axioms-audit.log; then
+            echo "Axiom audit emitted a warning."
+            exit 1
+          fi
+          python3 - <<'PYTHON'
+          import re
+          from pathlib import Path
+
+          log = Path("axioms-audit.log").read_text()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          axioms = dict(re.findall(r"'([^']+)' depends on axioms: \[([^]]*)\]", log))
+          for name in re.findall(r"'([^']+)' does not depend on any axioms", log):
+              axioms[name] = ""
+          required = {
+              "ParetoPeeling.thm11General_unconditional",
+              "ParetoPeeling.HigherDim.thm81Replacement_unconditional",
+          }
+          if missing := required - axioms.keys():
+              raise SystemExit(f"Missing axiom reports for {sorted(missing)}")
+          for name, raw in axioms.items():
+              dependencies = {value.strip() for value in raw.split(",") if value.strip()}
+              if extra := dependencies - allowed:
+                  raise SystemExit(f"{name} uses additional axioms {sorted(extra)}")
+          print(f"Checked {len(axioms)} axiom reports")
+          PYTHON

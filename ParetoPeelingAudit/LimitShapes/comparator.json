@@ -1,0 +1,20 @@
+{
+  "challenge_module": "ParetoPeelingAudit.LimitShapes.Challenge",
+  "solution_module": "ParetoPeelingAudit.LimitShapes.Solution",
+  "theorem_names": [
+    "ParetoPeelingAudit.planar_limit",
+    "ParetoPeelingAudit.strictly_convex_divergence",
+    "ParetoPeelingAudit.compatibility_counterexample",
+    "ParetoPeelingAudit.level_set_convergence",
+    "ParetoPeelingAudit.level_set_convergence_one_pair",
+    "ParetoPeelingAudit.level_set_convergence_constant_convex",
+    "ParetoPeelingAudit.higher_dimensional_limit"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

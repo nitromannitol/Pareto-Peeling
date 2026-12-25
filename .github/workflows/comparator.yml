@@ -1,0 +1,145 @@
+name: Comparator
+
+# Compare the statements of the challenge, which import only Mathlib, with the theorems of the library:
+# the corrected Theorem 1.1, Corollaries 1.1 and 1.2, the corrected Corollary 1.3, and the corrected Theorem 8.1.
+# The comparator checks the statements and the definitions they use, and replays the proofs with Lean and the
+# independent kernel nanoda.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comparator-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COMPARATOR_REV: "5756749"      # leanprover/comparator commit
+  LEAN4EXPORT_REV: "4e7915201d3f9f04470d9eae002fa695f7cdc589"     # MUST match ./lean-toolchain
+  NANODA_REV: "6ae1f0c"          # ammkrn/nanoda_lib commit
+  LANDRUN_REV: "811cfff"         # Zouuup/landrun commit (v0.1.18)
+
+jobs:
+  comparator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Free disk space
+        # The hosted runner has about 14 GB free, and the Mathlib cache needs more.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Cache elan toolchains
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ hashFiles('lean-toolchain') }}-cmp-${{ env.COMPARATOR_REV }}
+
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache project build artifacts
+        uses: actions/cache@v4
+        with:
+          path: .lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Get Mathlib cache
+        run: lake exe cache get
+
+      - name: Build the library and the audit surfaces
+        run: lake build ParetoPeelingAudit
+
+      - name: Cache verification tools
+        id: tools-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/tools
+          key: cmp-tools-${{ env.COMPARATOR_REV }}-${{ env.LEAN4EXPORT_REV }}-${{ env.NANODA_REV }}-${{ env.LANDRUN_REV }}
+
+      - name: Build comparator
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone https://github.com/leanprover/comparator ~/tools/comparator
+          git -C ~/tools/comparator checkout "$COMPARATOR_REV"
+          cd ~/tools/comparator && lake build
+
+      - name: Build lean4export (toolchain-matched)
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone https://github.com/leanprover/lean4export ~/tools/lean4export
+          git -C ~/tools/lean4export checkout "$LEAN4EXPORT_REV"
+          test "$(cat ~/tools/lean4export/lean-toolchain)" = "$(cat lean-toolchain)" \
+            || { echo "lean4export toolchain does not match project toolchain"; exit 1; }
+          cd ~/tools/lean4export && lake build
+
+      - name: Set up Go (for landrun)
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Build landrun (static)
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone https://github.com/Zouuup/landrun ~/tools/landrun-src
+          git -C ~/tools/landrun-src checkout "$LANDRUN_REV"
+          mkdir -p ~/tools/bin
+          cd ~/tools/landrun-src && CGO_ENABLED=0 go build -o ~/tools/bin/landrun ./cmd/landrun
+
+      - name: Build nanoda
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install stable --profile minimal
+          git clone https://github.com/ammkrn/nanoda_lib ~/tools/nanoda_lib
+          git -C ~/tools/nanoda_lib checkout "$NANODA_REV"
+          cd ~/tools/nanoda_lib && cargo +stable build --release
+
+      - name: Prove the landrun sandbox is enforcing
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe="${RUNNER_TEMP:-/tmp}/landrun-escape-probe"
+          rm -f "$probe"
+          "$HOME/tools/bin/landrun" --best-effort --ro / --rw /dev -ldd -add-exec -- /bin/true
+          "$HOME/tools/bin/landrun" --best-effort --ro / --rw /dev -ldd -add-exec \
+            -- /bin/sh -c "echo escaped > '$probe'" || true
+          if [ -e "$probe" ]; then
+            echo "landrun did NOT enforce: a write outside the sandbox succeeded."
+            exit 1
+          fi
+          echo "landrun is enforcing: the out-of-sandbox write was refused."
+
+      - name: Compare the seven statements of the challenge
+        shell: bash
+        run: |
+          set -euo pipefail
+          export COMPARATOR_LANDRUN="$HOME/tools/bin/landrun"
+          export COMPARATOR_LEAN4EXPORT="$HOME/tools/lean4export/.lake/build/bin/lean4export"
+          export COMPARATOR_NANODA="$HOME/tools/nanoda_lib/target/release/nanoda_bin"
+          log="${RUNNER_TEMP:-/tmp}/comparator-LimitShapes.log"
+          lake env "$HOME/tools/comparator/.lake/build/bin/comparator" \
+            ParetoPeelingAudit/LimitShapes/comparator.json 2>&1 | tee "$log"
+          grep -q "Your solution is okay!" "$log"
+
+      - name: Upload comparator logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comparator-logs
+          path: ${{ runner.temp }}/comparator-*.log

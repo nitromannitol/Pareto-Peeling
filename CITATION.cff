@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below, and cite the paper it formalizes."
+title: "Hamilton–Jacobi scaling limits of Pareto peeling in 2D: a Lean 4 formalization"
+abstract: >-
+  A Lean 4 formalization, built on Mathlib, of the paper "Hamilton–Jacobi scaling
+  limits of Pareto peeling in 2D" by Ahmed Bou-Rabee and Peter Morfe. The heights of
+  Pareto hull peeling of Poisson points in the plane, divided by the square root of the
+  intensity, converge almost surely and uniformly. Theorem 1.1 of the paper requires a small
+  correction: the limit is the least viscosity supersolution with a finite-witness
+  property. The repository proves the corrected theorem, proves the printed form in
+  several classes, and proves every other numbered result as printed or in the form listed
+  in the README. No theorem depends on an unproved assumption.
+type: software
+authors:
+  - family-names: Bou-Rabee
+    given-names: Ahmed
+keywords:
+  - Lean
+  - Mathlib
+  - formal verification
+  - Pareto peeling
+  - Hamilton-Jacobi equations
+  - viscosity solutions
+  - longest chains
+  - Poisson processes
+license: Apache-2.0
+repository-code: "https://github.com/nitromannitol/Pareto-Peeling"
+references:
+  - type: article
+    title: "Hamilton–Jacobi scaling limits of Pareto peeling in 2D"
+    authors:
+      - family-names: Bou-Rabee
+        given-names: Ahmed
+      - family-names: Morfe
+        given-names: Peter
+    journal: "Probability Theory and Related Fields"
+    volume: 188
+    start: 235
+    end: 307
+    year: 2024
+    doi: "10.1007/s00440-023-01234-4"
+    url: "https://arxiv.org/abs/2110.06016"
+    identifiers:
+      - type: other
+        value: "arXiv:2110.06016"
+    notes: "The paper formalized by this repository. The numbering follows arXiv version 3."

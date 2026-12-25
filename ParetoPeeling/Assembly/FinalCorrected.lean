@@ -1,0 +1,511 @@
+import ParetoPeeling.Assembly.Coincidence
+import ParetoPeeling.Proofs.Thm81.ReplacementFinal
+import ParetoPeeling.Assembly.Audit
+import ParetoPeeling.Assembly.Main
+import ParetoPeeling.Assembly.Unconditional
+import ParetoPeeling.Assembly.UnconditionalCorrected
+import ParetoPeeling.Basic
+import ParetoPeeling.Defs.Compatible
+import ParetoPeeling.Defs.HigherDim
+import ParetoPeeling.Defs.LevelSet
+import ParetoPeeling.Defs.NDS
+import ParetoPeeling.Defs.Norm
+import ParetoPeeling.Defs.NormV2
+import ParetoPeeling.Defs.Pareto
+import ParetoPeeling.Defs.Plane
+import ParetoPeeling.Defs.Poisson
+import ParetoPeeling.Defs.PoissonExistence
+import ParetoPeeling.Defs.Section7
+import ParetoPeeling.Defs.Viscosity
+import ParetoPeeling.Statements.Section1
+import ParetoPeeling.Statements.Section2
+import ParetoPeeling.Statements.Section3
+import ParetoPeeling.Statements.Section4
+import ParetoPeeling.Statements.Section6
+import ParetoPeeling.Statements.Section7
+import ParetoPeeling.Statements.Section7Cones
+import ParetoPeeling.Statements.Section8
+import ParetoPeeling.Statements.Thm11BLocal
+import ParetoPeeling.Statements.Thm11ConstantConvex
+import ParetoPeeling.Statements.Thm11CornerV2
+import ParetoPeeling.Statements.Thm11General
+import ParetoPeeling.Statements.Thm11OnePair
+import ParetoPeeling.Statements.Thm11Sharpness
+import ParetoPeeling.External.LongestChainBox
+import ParetoPeeling.Infra.BorelCantelli
+import ParetoPeeling.Infra.Comparison
+import ParetoPeeling.Infra.HalfRelaxed
+import ParetoPeeling.Infra.NormGeometry
+import ParetoPeeling.Infra.ParetoHull
+import ParetoPeeling.Proofs.Corrected.BLocalTheorem
+import ParetoPeeling.Proofs.Corrected.ConstantConvex
+import ParetoPeeling.Proofs.Corrected.ConstantConvexFormula
+import ParetoPeeling.Proofs.Corrected.ConstantConvexFromInverseRoot
+import ParetoPeeling.Proofs.Corrected.Cor13Transfer
+import ParetoPeeling.Proofs.Corrected.CornerV2Equivalence
+import ParetoPeeling.Proofs.Corrected.CornerV2Theorems
+import ParetoPeeling.Proofs.Corrected.CorollaryJ
+import ParetoPeeling.Proofs.Corrected.InverseRootExistence
+import ParetoPeeling.Proofs.Corrected.OnePairConvergence
+import ParetoPeeling.Proofs.Corrected.OnePairEstimate
+import ParetoPeeling.Proofs.Corrected.OnePairSlope
+import ParetoPeeling.Proofs.Corrected.OnePairSubsolution
+import ParetoPeeling.Proofs.Corrected.SharpnessEquivalence
+import ParetoPeeling.Proofs.Corrected.SharpnessObstruction
+import ParetoPeeling.Proofs.Corrected.SharpnessP1Assembly
+import ParetoPeeling.Proofs.Corrected.SharpnessP1KEquivalence
+import ParetoPeeling.Proofs.Corrected.SharpnessP1RectangleAssembly
+import ParetoPeeling.Proofs.Corrected.SharpnessP1TheoremK
+import ParetoPeeling.Proofs.Corrected.SharpnessP1TheoremL
+import ParetoPeeling.Proofs.Corrected.SharpnessPositive
+import ParetoPeeling.Proofs.Sec1.CompatibleCounterexample
+import ParetoPeeling.Proofs.Sec1.Cor13Refutation
+import ParetoPeeling.Proofs.Sec1.Hamiltonian
+import ParetoPeeling.Proofs.Sec1.LevelSet
+import ParetoPeeling.Proofs.Sec1.PoissonLocallyFinite
+import ParetoPeeling.Proofs.Sec1.Realization
+import ParetoPeeling.Proofs.Sec1.Thm11
+import ParetoPeeling.Proofs.Sec2.AffineInvariance
+import ParetoPeeling.Proofs.Sec2.Duality
+import ParetoPeeling.Proofs.Sec2.Durier
+import ParetoPeeling.Proofs.Sec2.LocalBoundedness
+import ParetoPeeling.Proofs.Sec3.Lemma31Printed
+import ParetoPeeling.Proofs.Sec3.LongestChain
+import ParetoPeeling.Proofs.Sec3.NDSConsistency
+import ParetoPeeling.Proofs.Sec4.BoundaryContinuity
+import ParetoPeeling.Proofs.Sec4.Comparison
+import ParetoPeeling.Proofs.Sec4.Counterexample
+import ParetoPeeling.Proofs.Sec4.Geometry
+import ParetoPeeling.Proofs.Sec4.Height
+import ParetoPeeling.Proofs.Sec4.LInfEstimate
+import ParetoPeeling.Proofs.Sec4.Lemma43Printed
+import ParetoPeeling.Proofs.Sec4.Prop43Conditional
+import ParetoPeeling.Proofs.Sec4.Prop43Refutation
+import ParetoPeeling.Proofs.Sec4.Prop43RefutationProb
+import ParetoPeeling.Proofs.Sec6.ConditionalSupersolution
+import ParetoPeeling.Proofs.Sec6.ConeReduction
+import ParetoPeeling.Proofs.Sec6.Legendre
+import ParetoPeeling.Proofs.Sec6.Lemma63Printed
+import ParetoPeeling.Proofs.Sec7.BoxGrowth
+import ParetoPeeling.Proofs.Sec7.Cones
+import ParetoPeeling.Proofs.Sec7.DualOne
+import ParetoPeeling.Proofs.Sec7.DualTwo
+import ParetoPeeling.Proofs.Sec7.Nonzero
+import ParetoPeeling.Proofs.Sec7.PlanarGrowth
+import ParetoPeeling.Proofs.Sec7.ReducedGrowth
+import ParetoPeeling.Proofs.Sec7.SpecialGrowth
+import ParetoPeeling.Proofs.Sec7.SpecialPareto
+import ParetoPeeling.Proofs.Sec8.ConvexHull
+import ParetoPeeling.Proofs.Sec8.PoissonRealizationRd
+import ParetoPeeling.Proofs.Sec8.Thm81
+import ParetoPeeling.Proofs.Sec8.Thm81CellCones
+import ParetoPeeling.Proofs.Sec8.Thm81CellWitnesses
+import ParetoPeeling.Proofs.Sec8.Thm81Cells
+import ParetoPeeling.Proofs.Sec8.Thm81CellsConcentration
+import ParetoPeeling.Proofs.Sec8.Thm81CellsDomain
+import ParetoPeeling.Proofs.Sec8.Thm81CellsIntensity
+import ParetoPeeling.Proofs.Sec8.Thm81CellsVolume
+import ParetoPeeling.Proofs.Sec8.Thm81Cones
+import ParetoPeeling.Proofs.Sec8.Thm81Domain
+import ParetoPeeling.Proofs.Sec8.Thm81Frequently
+import ParetoPeeling.Proofs.Sec8.Thm81Growth
+import ParetoPeeling.Proofs.Sec8.Thm81GrowthFinal
+import ParetoPeeling.Proofs.Sec8.Thm81GrowthReduction
+import ParetoPeeling.Proofs.Sec8.Thm81Height
+import ParetoPeeling.Proofs.Sec8.Thm81HeightGrowth
+import ParetoPeeling.Proofs.Sec8.Thm81Occupancy
+import ParetoPeeling.Proofs.Sec8.Thm81PhysicalCones
+import ParetoPeeling.Proofs.Sec8.Thm81Poisson
+import ParetoPeeling.Proofs.Sec8.Thm81Refutation
+import ParetoPeeling.Proofs.Sec8.Thm81Scale
+import ParetoPeeling.Proofs.Sec8.Thm81ScaledGrowth
+import ParetoPeeling.Proofs.Sec8.Thm81ShellInduction
+import ParetoPeeling.Proofs.Sec8.Thm81Support
+import ParetoPeeling.Steps.Corrected.BLocalMeasure
+import ParetoPeeling.Steps.Corrected.BLocalPrimitive
+import ParetoPeeling.Steps.Corrected.BLocalTransfer
+import ParetoPeeling.Steps.Corrected.BLocalViscosity
+import ParetoPeeling.Steps.Corrected.ConstantConvexBoundaryContinuity
+import ParetoPeeling.Steps.Corrected.ConstantConvexBoundaryGeometry
+import ParetoPeeling.Steps.Corrected.ConstantConvexBoundaryHamiltonian
+import ParetoPeeling.Steps.Corrected.ConstantConvexBoundaryZero
+import ParetoPeeling.Steps.Corrected.ConstantConvexChain
+import ParetoPeeling.Steps.Corrected.ConstantConvexCoercive
+import ParetoPeeling.Steps.Corrected.ConstantConvexCompactLevel
+import ParetoPeeling.Steps.Corrected.ConstantConvexConcavity
+import ParetoPeeling.Steps.Corrected.ConstantConvexConvergence
+import ParetoPeeling.Steps.Corrected.ConstantConvexCovectorBound
+import ParetoPeeling.Steps.Corrected.ConstantConvexDensity
+import ParetoPeeling.Steps.Corrected.ConstantConvexDiagonal
+import ParetoPeeling.Steps.Corrected.ConstantConvexDirichlet
+import ParetoPeeling.Steps.Corrected.ConstantConvexEnvelope
+import ParetoPeeling.Steps.Corrected.ConstantConvexEnvelopeBound
+import ParetoPeeling.Steps.Corrected.ConstantConvexHamiltonian
+import ParetoPeeling.Steps.Corrected.ConstantConvexHeightLimsup
+import ParetoPeeling.Steps.Corrected.ConstantConvexHomogeneity
+import ParetoPeeling.Steps.Corrected.ConstantConvexLimitBound
+import ParetoPeeling.Steps.Corrected.ConstantConvexMinimizer
+import ParetoPeeling.Steps.Corrected.ConstantConvexMovingChain
+import ParetoPeeling.Steps.Corrected.ConstantConvexMovingCone
+import ParetoPeeling.Steps.Corrected.ConstantConvexMovingLimsup
+import ParetoPeeling.Steps.Corrected.ConstantConvexNormalized
+import ParetoPeeling.Steps.Corrected.ConstantConvexPositive
+import ParetoPeeling.Steps.Corrected.ConstantConvexRealBound
+import ParetoPeeling.Steps.Corrected.ConstantConvexReverse
+import ParetoPeeling.Steps.Corrected.ConstantConvexSeparation
+import ParetoPeeling.Steps.Corrected.ConstantConvexShiftedBound
+import ParetoPeeling.Steps.Corrected.ConstantConvexSimplex
+import ParetoPeeling.Steps.Corrected.ConstantConvexSimplexBound
+import ParetoPeeling.Steps.Corrected.ConstantConvexSubsolution
+import ParetoPeeling.Steps.Corrected.ConstantConvexSupersolution
+import ParetoPeeling.Steps.Corrected.ConstantConvexSupport
+import ParetoPeeling.Steps.Corrected.ConstantConvexTangent
+import ParetoPeeling.Steps.Corrected.ConstantConvexTriangle
+import ParetoPeeling.Steps.Corrected.ConstantConvexTriangleChain
+import ParetoPeeling.Steps.Corrected.ConstantConvexUpperRelaxed
+import ParetoPeeling.Steps.Corrected.Cor13Transfer
+import ParetoPeeling.Steps.Corrected.CorollaryJ
+import ParetoPeeling.Steps.Corrected.GeneralAlmostSure
+import ParetoPeeling.Steps.Corrected.GeneralAscentCones
+import ParetoPeeling.Steps.Corrected.GeneralCompactComparison
+import ParetoPeeling.Steps.Corrected.GeneralContactHamiltonian
+import ParetoPeeling.Steps.Corrected.GeneralCorollaries
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesBoundary
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesCompatibility
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesContact
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesConvergence
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesDifferentiable
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesEfficient
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesGradient
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesHamiltonian
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesHull
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesIntensity
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesJacobian
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesPlane
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesPoisson
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesTransport
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesUniform
+import ParetoPeeling.Steps.Corrected.GeneralCorollariesViscosity
+import ParetoPeeling.Steps.Corrected.GeneralDensityNeighborhood
+import ParetoPeeling.Steps.Corrected.GeneralDoubledComparison
+import ParetoPeeling.Steps.Corrected.GeneralDoubledMaximum
+import ParetoPeeling.Steps.Corrected.GeneralDoubledTests
+import ParetoPeeling.Steps.Corrected.GeneralExposedCone
+import ParetoPeeling.Steps.Corrected.GeneralFiniteWitness
+import ParetoPeeling.Steps.Corrected.GeneralFourWitness
+import ParetoPeeling.Steps.Corrected.GeneralIdentification
+import ParetoPeeling.Steps.Corrected.GeneralIdentificationMember
+import ParetoPeeling.Steps.Corrected.GeneralIdentificationWitness
+import ParetoPeeling.Steps.Corrected.GeneralInfContinuity
+import ParetoPeeling.Steps.Corrected.GeneralInfConvolution
+import ParetoPeeling.Steps.Corrected.GeneralInfDifferentiable
+import ParetoPeeling.Steps.Corrected.GeneralInfRestricted
+import ParetoPeeling.Steps.Corrected.GeneralInfSupersolution
+import ParetoPeeling.Steps.Corrected.GeneralInfWitness
+import ParetoPeeling.Steps.Corrected.GeneralLowerCloud
+import ParetoPeeling.Steps.Corrected.GeneralLowerMember
+import ParetoPeeling.Steps.Corrected.GeneralMovingWitness
+import ParetoPeeling.Steps.Corrected.GeneralPathwiseComparison
+import ParetoPeeling.Steps.Corrected.GeneralPathwiseLimit
+import ParetoPeeling.Steps.Corrected.GeneralQuadraticPath
+import ParetoPeeling.Steps.Corrected.GeneralRelaxedComparison
+import ParetoPeeling.Steps.Corrected.GeneralRelaxedWitness
+import ParetoPeeling.Steps.Corrected.GeneralSimultaneousTranslation
+import ParetoPeeling.Steps.Corrected.GeneralTheorem
+import ParetoPeeling.Steps.Corrected.GeneralUpperBoundary
+import ParetoPeeling.Steps.Corrected.GeneralViscosityDifferentiable
+import ParetoPeeling.Steps.Corrected.InverseRootExistenceContact
+import ParetoPeeling.Steps.Corrected.InverseRootExistenceMajorant
+import ParetoPeeling.Steps.Corrected.InverseRootExistencePerron
+import ParetoPeeling.Steps.Corrected.InverseRootExistenceSoftMin
+import ParetoPeeling.Steps.Corrected.OnePairCap
+import ParetoPeeling.Steps.Corrected.OnePairCapRecovery
+import ParetoPeeling.Steps.Corrected.OnePairChainEvent
+import ParetoPeeling.Steps.Corrected.OnePairChainRecovery
+import ParetoPeeling.Steps.Corrected.OnePairConeSlope
+import ParetoPeeling.Steps.Corrected.OnePairLocalization
+import ParetoPeeling.Steps.Corrected.OnePairPositive
+import ParetoPeeling.Steps.Corrected.OnePairRecovery
+import ParetoPeeling.Steps.Corrected.OnePairRecoveryRadius
+import ParetoPeeling.Steps.Corrected.OnePairSegment
+import ParetoPeeling.Steps.Corrected.OnePairSelection
+import ParetoPeeling.Steps.Corrected.OnePairTruncation
+import ParetoPeeling.Steps.Corrected.OnePairViscosityContact
+import ParetoPeeling.Steps.Corrected.SharpnessAffine
+import ParetoPeeling.Steps.Corrected.SharpnessCompatibility
+import ParetoPeeling.Steps.Corrected.SharpnessConnected
+import ParetoPeeling.Steps.Corrected.SharpnessCoordinates
+import ParetoPeeling.Steps.Corrected.SharpnessCutoff
+import ParetoPeeling.Steps.Corrected.SharpnessDomain
+import ParetoPeeling.Steps.Corrected.SharpnessHullComparison
+import ParetoPeeling.Steps.Corrected.SharpnessNormalized
+import ParetoPeeling.Steps.Corrected.SharpnessOrderHull
+import ParetoPeeling.Steps.Corrected.SharpnessP1AlmostSureContact
+import ParetoPeeling.Steps.Corrected.SharpnessP1BackgroundBounds
+import ParetoPeeling.Steps.Corrected.SharpnessP1BackgroundGeometry
+import ParetoPeeling.Steps.Corrected.SharpnessP1ChainDecomposition
+import ParetoPeeling.Steps.Corrected.SharpnessP1Chains
+import ParetoPeeling.Steps.Corrected.SharpnessP1ConstantRestriction
+import ParetoPeeling.Steps.Corrected.SharpnessP1ContactSelection
+import ParetoPeeling.Steps.Corrected.SharpnessP1CoreBound
+import ParetoPeeling.Steps.Corrected.SharpnessP1CounterexampleContact
+import ParetoPeeling.Steps.Corrected.SharpnessP1DensityUpper
+import ParetoPeeling.Steps.Corrected.SharpnessP1FourChainCover
+import ParetoPeeling.Steps.Corrected.SharpnessP1Geometry
+import ParetoPeeling.Steps.Corrected.SharpnessP1HeightSandwich
+import ParetoPeeling.Steps.Corrected.SharpnessP1LargeSquare
+import ParetoPeeling.Steps.Corrected.SharpnessP1MonotoneUniform
+import ParetoPeeling.Steps.Corrected.SharpnessP1NoTies
+import ParetoPeeling.Steps.Corrected.SharpnessP1OpenCoreSmallError
+import ParetoPeeling.Steps.Corrected.SharpnessP1OpenCoreUpper
+import ParetoPeeling.Steps.Corrected.SharpnessP1OpenRectangle
+import ParetoPeeling.Steps.Corrected.SharpnessP1Poisson
+import ParetoPeeling.Steps.Corrected.SharpnessP1PoissonTransport
+import ParetoPeeling.Steps.Corrected.SharpnessP1ProfileContact
+import ParetoPeeling.Steps.Corrected.SharpnessP1ProfileTransport
+import ParetoPeeling.Steps.Corrected.SharpnessP1RationalBrackets
+import ParetoPeeling.Steps.Corrected.SharpnessP1RationalLimits
+import ParetoPeeling.Steps.Corrected.SharpnessP1RectangleLimit
+import ParetoPeeling.Steps.Corrected.SharpnessP1RectangleLower
+import ParetoPeeling.Steps.Corrected.SharpnessP1RectangleUpper
+import ParetoPeeling.Steps.Corrected.SharpnessP1RelaxedSandwich
+import ParetoPeeling.Steps.Corrected.SharpnessP1RelaxedTransport
+import ParetoPeeling.Steps.Corrected.SharpnessP1RestrictedLower
+import ParetoPeeling.Steps.Corrected.SharpnessP1SmallError
+import ParetoPeeling.Steps.Corrected.SharpnessP1SmoothChainUpper
+import ParetoPeeling.Steps.Corrected.SharpnessP1SmoothCore
+import ParetoPeeling.Steps.Corrected.SharpnessP1SmoothCoreLimits
+import ParetoPeeling.Steps.Corrected.SharpnessP1SmoothCutoff
+import ParetoPeeling.Steps.Corrected.SharpnessP1SmoothDensity
+import ParetoPeeling.Steps.Corrected.SharpnessP1SmoothProfileBounds
+import ParetoPeeling.Steps.Corrected.SharpnessP1SmoothRestrictedGap
+import ParetoPeeling.Steps.Corrected.SharpnessP1SmoothWallGrowth
+import ParetoPeeling.Steps.Corrected.SharpnessP1StrictContact
+import ParetoPeeling.Steps.Corrected.SharpnessP1StrictFrame
+import ParetoPeeling.Steps.Corrected.SharpnessP1TransitionBounds
+import ParetoPeeling.Steps.Corrected.SharpnessP1Transport
+import ParetoPeeling.Steps.Corrected.SharpnessP1Uniform
+import ParetoPeeling.Steps.Corrected.SharpnessP1UniformRectangleLimits
+import ParetoPeeling.Steps.Corrected.SharpnessP1Wall
+import ParetoPeeling.Steps.Corrected.SharpnessP1WallGap
+import ParetoPeeling.Steps.Corrected.SharpnessP1WallGrowth
+import ParetoPeeling.Steps.Corrected.SharpnessP1WallIdentity
+import ParetoPeeling.Steps.Corrected.SharpnessP1WallInterior
+import ParetoPeeling.Steps.Corrected.SharpnessP1WideDomain
+import ParetoPeeling.Steps.Corrected.SharpnessProfile
+import ParetoPeeling.Steps.Corrected.SharpnessSourceConnected
+import ParetoPeeling.Steps.Corrected.SharpnessSquare
+import ParetoPeeling.Steps.Corrected.SharpnessStrictChain
+import ParetoPeeling.Steps.Corrected.SharpnessTwoSupport
+import ParetoPeeling.Steps.Sec1.Cor11
+import ParetoPeeling.Steps.Sec1.Cor12
+import ParetoPeeling.Steps.Sec1.Cor12Super
+import ParetoPeeling.Steps.Sec1.Cor13
+import ParetoPeeling.Steps.Sec1.Cor13Refutation
+import ParetoPeeling.Steps.Sec1.Thm11
+import ParetoPeeling.Steps.Sec2.Cor21
+import ParetoPeeling.Steps.Sec2.Lemma22
+import ParetoPeeling.Steps.Sec2.Lemma23
+import ParetoPeeling.Steps.Sec2.Prop21
+import ParetoPeeling.Steps.Sec2.Prop22
+import ParetoPeeling.Steps.Sec2.Prop23
+import ParetoPeeling.Steps.Sec2.Prop24
+import ParetoPeeling.Steps.Sec2.Prop25
+import ParetoPeeling.Steps.Sec2.Prop26
+import ParetoPeeling.Steps.Sec2.Thm21
+import ParetoPeeling.Steps.Sec3.Lemma31
+import ParetoPeeling.Steps.Sec3.Prop31
+import ParetoPeeling.Steps.Sec3.Prop32
+import ParetoPeeling.Steps.Sec4.Lemma41
+import ParetoPeeling.Steps.Sec4.Lemma42
+import ParetoPeeling.Steps.Sec4.Lemma43
+import ParetoPeeling.Steps.Sec4.Lemma44
+import ParetoPeeling.Steps.Sec4.Prop41
+import ParetoPeeling.Steps.Sec4.Prop42
+import ParetoPeeling.Steps.Sec4.Prop43
+import ParetoPeeling.Steps.Sec4.Prop43Conditional
+import ParetoPeeling.Steps.Sec4.Prop43Refutation
+import ParetoPeeling.Steps.Sec4.Prop44
+import ParetoPeeling.Steps.Sec4.Prop45
+import ParetoPeeling.Steps.Sec4.Prop46
+import ParetoPeeling.Steps.Sec6.Lemma61
+import ParetoPeeling.Steps.Sec6.Lemma62
+import ParetoPeeling.Steps.Sec6.Lemma63
+import ParetoPeeling.Steps.Sec6.Prop61
+import ParetoPeeling.Steps.Sec7.Lemma71
+import ParetoPeeling.Steps.Sec7.Lemma72
+import ParetoPeeling.Steps.Sec7.Lemma73
+import ParetoPeeling.Steps.Sec7.Lemma74
+import ParetoPeeling.Steps.Sec7.Lemma75
+import ParetoPeeling.Steps.Sec7.Lemma76
+import ParetoPeeling.Steps.Sec7.Lemma77
+import ParetoPeeling.Steps.Sec7.Lemma78
+import ParetoPeeling.Steps.Sec7.Lemma79
+import ParetoPeeling.Steps.Sec7.Prop71
+import ParetoPeeling.Steps.Sec7.Prop72
+import ParetoPeeling.Steps.Sec7.Prop73
+import ParetoPeeling.Steps.Sec7.Prop74
+import ParetoPeeling.Steps.Sec7.Prop75
+import ParetoPeeling.Steps.Sec7.Prop76
+import ParetoPeeling.Steps.Sec8.Thm81
+
+/-!
+# Final corrected assembly: axiom check
+
+This file imports every tracked module of the library, so that the root build checks the whole corrected
+assembly. It prints the axioms of each final theorem: the `_final` and `_false` theorems that
+`ParetoPeeling.Assembly.Audit` checks, its support theorems, and the corner-indexed corrected Theorem 1.1
+family of `ParetoPeeling.Proofs.Corrected.CornerV2Theorems`.
+
+Expected: each theorem depends at most on `propext`, `Classical.choice` and `Quot.sound`. The literature inputs
+`LongestChainBoxInput` (Calder 2016, Theorem 3) and `TalagrandProductConcentrationInput` (Talagrand 1995,
+Theorem 4.1.1) are explicit hypotheses of the conditional theorems; both are proved
+(`longestChainBoxInput_holds`, `HigherDim.talagrandProductConcentrationInput_holds`), and the hypothesis-free
+forms, whose names end in `_unconditional`, are checked at the end. This file states nothing new.
+-/
+
+-- Final theorems checked in ParetoPeeling.Assembly.Audit, in the same order
+#print axioms ParetoPeeling.thm11_false
+#print axioms ParetoPeeling.thm11Conditional_final
+#print axioms ParetoPeeling.thm11Hamiltonian_final
+#print axioms ParetoPeeling.cor11_final
+#print axioms ParetoPeeling.cor12_final
+#print axioms ParetoPeeling.cor13_false
+#print axioms ParetoPeeling.prop21_final
+#print axioms ParetoPeeling.thm21_final
+#print axioms ParetoPeeling.cor21_final
+#print axioms ParetoPeeling.cor22_final
+#print axioms ParetoPeeling.prop22_final
+#print axioms ParetoPeeling.prop23_final
+#print axioms ParetoPeeling.prop24_final
+#print axioms ParetoPeeling.lemma22_final
+#print axioms ParetoPeeling.lemma22Corrected_final
+#print axioms ParetoPeeling.prop25_final
+#print axioms ParetoPeeling.prop26_final
+#print axioms ParetoPeeling.lemma23_final
+#print axioms ParetoPeeling.lemma23Printed_false
+#print axioms ParetoPeeling.cor23_final
+#print axioms ParetoPeeling.cor23Printed_false
+#print axioms ParetoPeeling.prop31_final
+#print axioms ParetoPeeling.prop32_final
+#print axioms ParetoPeeling.lemma31Corrected_final
+#print axioms ParetoPeeling.lemma31_final
+#print axioms ParetoPeeling.prop41_final
+#print axioms ParetoPeeling.prop42_final
+#print axioms ParetoPeeling.lemma41_final
+#print axioms ParetoPeeling.lemma42_final
+#print axioms ParetoPeeling.lemma43Corrected_final
+#print axioms ParetoPeeling.lemma43Printed_false
+#print axioms ParetoPeeling.prop43_false
+#print axioms ParetoPeeling.prop43Conditional_final
+#print axioms ParetoPeeling.hasBackwardConeDrops_of_quasiconcaveOn
+#print axioms ParetoPeeling.prop44_final
+#print axioms ParetoPeeling.lemma44_final
+#print axioms ParetoPeeling.prop45_final
+#print axioms ParetoPeeling.prop46_final
+#print axioms ParetoPeeling.prop61_final
+#print axioms ParetoPeeling.lemma61_final
+#print axioms ParetoPeeling.lemma62_final
+#print axioms ParetoPeeling.lemma63Printed_false
+#print axioms ParetoPeeling.lemma63Corrected_final
+#print axioms ParetoPeeling.prop71_final
+#print axioms ParetoPeeling.lemma71_final
+#print axioms ParetoPeeling.lemma71_of_lemma75
+#print axioms ParetoPeeling.lemma72_final
+#print axioms ParetoPeeling.lemma72Exists_final
+#print axioms ParetoPeeling.lemma73_final
+#print axioms ParetoPeeling.lemma74_final
+#print axioms ParetoPeeling.prop72_final
+#print axioms ParetoPeeling.lemma75_final
+#print axioms ParetoPeeling.lemma76_final
+#print axioms ParetoPeeling.prop73_final
+#print axioms ParetoPeeling.lemma77_final
+#print axioms ParetoPeeling.prop74_final
+#print axioms ParetoPeeling.prop75_final
+#print axioms ParetoPeeling.prop76_final
+#print axioms ParetoPeeling.lemma78_final
+#print axioms ParetoPeeling.lemma79_final
+#print axioms ParetoPeeling.thm81_false
+#print axioms ParetoPeeling.thm82_final
+#print axioms ParetoPeeling.thm11General_final
+#print axioms ParetoPeeling.thm11QuasiconcaveIdentified_final
+#print axioms ParetoPeeling.thm11Identified_final
+#print axioms ParetoPeeling.cor13Corrected_of_conclusion_final
+#print axioms ParetoPeeling.cor13CorrectedWith_quasiconcave_final
+#print axioms ParetoPeeling.cor13CorrectedWith_identified_final
+#print axioms ParetoPeeling.cor13CorrectedFor_constantConvex_final
+#print axioms ParetoPeeling.cor13CorrectedFor_onePair_final
+#print axioms ParetoPeeling.thm11ConstantConvex_final
+#print axioms ParetoPeeling.thm11ConstantConvexFormula_final
+#print axioms ParetoPeeling.thm11ConstantConvex_hypotheses_final
+#print axioms ParetoPeeling.thm11OnePair_final
+#print axioms ParetoPeeling.thm11OnePair_hypotheses_final
+#print axioms ParetoPeeling.thm11InverseRootConvex_final
+#print axioms ParetoPeeling.thm11LevelDensity_final
+
+-- Corner-indexed corrected Theorem 1.1 family (ParetoPeeling.Proofs.Corrected.CornerV2Theorems)
+#print axioms ParetoPeeling.thm11GeneralV2
+#print axioms ParetoPeeling.thm11InverseRootConvexV2
+#print axioms ParetoPeeling.thm11LevelDensityV2
+#print axioms ParetoPeeling.thm11ProductDensityLocalV2
+#print axioms ParetoPeeling.thm11ConstantConvexV2
+#print axioms ParetoPeeling.thm11ConstantConvexFormulaV2
+#print axioms ParetoPeeling.thm11OnePairV2
+#print axioms ParetoPeeling.thm11SharpnessKV2
+#print axioms ParetoPeeling.thm11SharpnessLV2
+
+#print axioms ParetoPeeling.least_supersolution_eqOn_of_dirichlet_convergence
+#print axioms ParetoPeeling.thm11ProductDensity_final
+#print axioms ParetoPeeling.thm11SharpnessK_final
+#print axioms ParetoPeeling.HigherDim.thm81Replacement_holds
+#print axioms ParetoPeeling.HigherDim.talagrandProductConcentrationInput_holds
+#print axioms ParetoPeeling.HigherDim.thm81Replacement_unconditional
+
+#print axioms ParetoPeeling.least_supersolution_eqOn_one_pair
+#print axioms ParetoPeeling.least_supersolution_eqOn_constant_convex
+#print axioms ParetoPeeling.least_supersolution_eqOn_inverse_root_convex
+
+-- Proved planar input and hypothesis-free forms (ParetoPeeling.Assembly.Unconditional)
+#print axioms ParetoPeeling.longestChainBoxInput_holds
+#print axioms ParetoPeeling.thm11_false_unconditional
+#print axioms ParetoPeeling.thm11Conditional_unconditional
+#print axioms ParetoPeeling.cor11_unconditional
+#print axioms ParetoPeeling.cor12_unconditional
+#print axioms ParetoPeeling.cor13_false_unconditional
+#print axioms ParetoPeeling.prop31_unconditional
+#print axioms ParetoPeeling.prop32_unconditional
+#print axioms ParetoPeeling.lemma42_unconditional
+#print axioms ParetoPeeling.lemma43Corrected_unconditional
+#print axioms ParetoPeeling.prop43_false_unconditional
+#print axioms ParetoPeeling.prop43Conditional_unconditional
+#print axioms ParetoPeeling.prop44_unconditional
+#print axioms ParetoPeeling.prop61_unconditional
+#print axioms ParetoPeeling.thm11General_unconditional
+
+-- Hypothesis-free forms of the corrected Theorem 1.1 family (ParetoPeeling.Assembly.UnconditionalCorrected)
+#print axioms ParetoPeeling.thm11QuasiconcaveIdentified_unconditional
+#print axioms ParetoPeeling.thm11Identified_unconditional
+#print axioms ParetoPeeling.cor13CorrectedWith_quasiconcave_unconditional
+#print axioms ParetoPeeling.cor13CorrectedWith_identified_unconditional
+#print axioms ParetoPeeling.cor13CorrectedFor_constantConvex_unconditional
+#print axioms ParetoPeeling.cor13CorrectedFor_onePair_unconditional
+#print axioms ParetoPeeling.thm11ConstantConvex_unconditional
+#print axioms ParetoPeeling.thm11OnePair_unconditional
+#print axioms ParetoPeeling.thm11InverseRootConvex_unconditional
+#print axioms ParetoPeeling.thm11LevelDensity_unconditional
+#print axioms ParetoPeeling.thm11ProductDensity_unconditional
+#print axioms ParetoPeeling.thm11ProductDensityLocal_unconditional
+#print axioms ParetoPeeling.thm11SharpnessK_unconditional
+#print axioms ParetoPeeling.thm11SharpnessL_unconditional
+#print axioms ParetoPeeling.least_supersolution_eqOn_of_dirichlet_convergence_unconditional
+#print axioms ParetoPeeling.least_supersolution_eqOn_one_pair_unconditional
+#print axioms ParetoPeeling.least_supersolution_eqOn_constant_convex_unconditional
+#print axioms ParetoPeeling.least_supersolution_eqOn_inverse_root_convex_unconditional
+#print axioms ParetoPeeling.thm11GeneralV2_unconditional
+#print axioms ParetoPeeling.thm11InverseRootConvexV2_unconditional
+#print axioms ParetoPeeling.thm11LevelDensityV2_unconditional
+#print axioms ParetoPeeling.thm11ProductDensityLocalV2_unconditional
+#print axioms ParetoPeeling.thm11ConstantConvexV2_unconditional
+#print axioms ParetoPeeling.thm11OnePairV2_unconditional
+#print axioms ParetoPeeling.thm11SharpnessKV2_unconditional
+#print axioms ParetoPeeling.thm11SharpnessLV2_unconditional
